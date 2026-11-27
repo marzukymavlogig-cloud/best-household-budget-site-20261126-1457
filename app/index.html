@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kas Rumah — Anggaran Keluarga Hartono</title>
+<meta name="description" content="Kas Rumah: situs anggaran rumah tangga Keluarga Hartono — dashboard, transaksi, anggaran, tujuan tabungan, kalkulator, dan laporan bulanan.">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/">🏠 Kas Rumah <small>anggaran keluarga</small></a>
+  <nav id="nav" aria-label="Navigasi utama"></nav>
+</header>
+<main id="app"></main>
+<footer>
+  Kas Rumah — contoh anggaran Keluarga Hartono, Jakarta. Data contoh tersimpan di
+  berkas situs; perubahan Anda tersimpan di peramban ini saja.
+  <button type="button" id="reset-data">Kembalikan data contoh</button>
+</footer>
+<script>
+  document.getElementById('reset-data').addEventListener('click', function () {
+    if (confirm('Kembalikan semua data ke contoh awal? Perubahan Anda akan dihapus.')) {
+      localStorage.removeItem('kas-rumah-v1');
+      location.hash = '#/';
+      location.reload();
+    }
+  });
+</script>
+</body>
+</html>
