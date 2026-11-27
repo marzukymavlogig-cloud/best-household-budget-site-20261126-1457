@@ -52,13 +52,12 @@ export function dashboard() {
     .filter((c) => byCat[c.id] > 0 && byCat[c.id] / state.budgets[c.id] >= 0.85)
     .map((c) => ({ ...c, spent: byCat[c.id], pct: Math.round((byCat[c.id] / state.budgets[c.id]) * 100) }));
   const recent = [...monthTransactions()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
-  const trend = MONTHS.map((m) => ({
-    label: m.label.split(' ')[0],
-    short: formatShort(monthExpense(m.key)),
-    value: monthExpense(m.key),
-    color: m.key === state.month ? '#2e7d5b' : '#9db8a8',
-  }));
-
+  const monthIdx = MONTHS.findIndex((m) => m.key === state.month);
+  const prevMonth = monthIdx > 0 ? MONTHS[monthIdx - 1] : null;
+  const prevExpense = prevMonth ? monthExpense(prevMonth.key) : null;
+  const trendHint = prevMonth
+    ? `Pengeluaran ${esc(monthLabel(state.month))} ${expense >= prevExpense ? 'naik' : 'turun'} ${formatRupiah(Math.abs(expense - prevExpense))} dibanding ${esc(prevMonth.label.split(' ')[0])}.`
+    : 'Bulan pertama data contoh — belum ada bulan sebelumnya untuk dibandingkan.';
   return `
   <section class="page-head">
     <div><h1>Dashboard ${esc(monthLabel(state.month))}</h1>
@@ -84,7 +83,7 @@ export function dashboard() {
     <article class="card chart-card">
       <h2>Tren pengeluaran 3 bulan</h2>
       <canvas id="trend" width="360" height="260" aria-label="Grafik batang tren pengeluaran"></canvas>
-      <p class="hint">Pengeluaran ${esc(monthLabel(state.month))} ${expense > monthExpense('2026-10') ? 'naik' : 'turun'} ${formatRupiah(Math.abs(expense - monthExpense('2026-10')))} dibanding Oktober.</p>
+      <p class="hint">${trendHint}</p>
     </article>
   </section>
 
@@ -138,7 +137,7 @@ export function transaksi(query) {
       <input type="hidden" name="id" value="${editTx ? esc(editTx.id) : ''}">
       <label>Tanggal<input type="date" name="date" required value="${editTx ? esc(editTx.date) : state.month + '-27'}"></label>
       <label>Jenis<select name="type"><option value="expense"${editTx && editTx.type === 'expense' ? ' selected' : ''}>Pengeluaran</option><option value="income"${editTx && editTx.type === 'income' ? ' selected' : ''}>Pemasukan</option></select></label>
-      <label>Kategori<select name="category">${CATEGORIES.map((c) => `<option value="${c.id}"${editTx && editTx.category === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+      <label>Kategori<select name="category">${CATEGORIES.map((c) => `<option value="${c.id}"${editTx && editTx.category === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}${editTx && editTx.type === 'income' ? `<option value="gaji"${editTx.category === 'gaji' ? ' selected' : ''}>Gaji</option><option value="les"${editTx.category === 'les' ? ' selected' : ''}>Les Privat</option>` : ''}</select></label>
       <label>Jumlah (Rp)<input type="number" name="amount" min="1000" step="1000" required value="${editTx ? editTx.amount : ''}" placeholder="mis. 250000"></label>
       <label class="wide">Catatan<input type="text" name="note" maxlength="80" required value="${editTx ? esc(editTx.note) : ''}" placeholder="mis. Belanja mingguan"></label>
       <div class="wide form-actions"><button class="btn" type="submit">${editTx ? 'Simpan perubahan' : 'Tambah transaksi'}</button>
